@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Mail, Clock3, CircleAlert, CircleCheck } from "lucide-react";
+import { MessageSquare, Building2, CircleAlert, CircleCheck } from "lucide-react";
 import "../styles/pages.css";
 
-const EMAIL = "team@groupfit.example";
+// 공모전 출품작이라 별도 이메일 창구 없이, 서비스 의견은 공개 저장소의 이슈로 받습니다.
+const ISSUES = "https://github.com/sujin041218-cpu/groupfit/issues";
+const VOC = "https://www.ksponco.or.kr/customQna/list?mid=a10202030000";
 const KINDS = ["서비스 이용 문의", "강좌 개설 요청", "데이터 오류 신고", "단체 수강 상담", "기타"];
 
 export default function Contact() {
-  const [f, setF] = useState({ name: "", email: "", kind: KINDS[0], body: "" });
+  const [f, setF] = useState({ kind: KINDS[0], body: "" });
   const [err, setErr] = useState({});
   const [done, setDone] = useState(false);
   const set = (k) => (e) => { setF({ ...f, [k]: e.target.value }); if (err[k]) setErr({ ...err, [k]: "" }); };
@@ -15,13 +17,12 @@ export default function Contact() {
   const submit = (e) => {
     e.preventDefault();
     const n = {};
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) n.email = "답변 받을 이메일 주소를 정확히 적어 주세요.";
     if (f.body.trim().length < 10) n.body = "내용을 10자 이상 적어 주세요.";
     setErr(n);
-    if (Object.keys(n).length) { document.getElementById(n.email ? "c-email" : "c-body")?.focus(); return; }
+    if (Object.keys(n).length) { document.getElementById("c-body")?.focus(); return; }
     setDone(true);
   };
-  const mailto = `mailto:${EMAIL}?subject=${encodeURIComponent(`[그룹핏] ${f.kind}`)}&body=${encodeURIComponent(`이름: ${f.name || "-"}\n답변 받을 이메일: ${f.email}\n\n${f.body}`)}`;
+  const issueUrl = `${ISSUES}/new?title=${encodeURIComponent(`[${f.kind}] ${f.body.trim().slice(0, 30)}`)}&body=${encodeURIComponent(f.body.trim())}`;
 
   return (
     <div className="page">
@@ -29,7 +30,7 @@ export default function Contact() {
         <div className="wrap">
           <nav className="crumb" aria-label="현재 위치"><Link to="/">홈</Link><span aria-hidden="true">›</span><span>문의</span></nav>
           <h1>문의하기</h1>
-          <p>서비스 이용, 강좌 개설 요청, 데이터 오류 모두 받아요. 답변은 적어 주신 이메일로 보내 드립니다.</p>
+          <p>서비스 이용, 강좌 개설 요청, 데이터 오류 의견을 받아요. 그룹핏은 공모전 출품작이라 의견은 공개 게시판(깃허브)에 남겨 주시면 확인합니다.</p>
         </div>
       </div>
 
@@ -39,24 +40,14 @@ export default function Contact() {
             <div className="sent" role="status">
               <CircleCheck size={28} aria-hidden="true" />
               <h2>내용을 확인했어요</h2>
-              <p>아직 이 페이지에서 바로 보내는 기능은 연결 중이에요. 아래 버튼을 누르면 작성한 내용이 담긴 메일 창이 열려요.</p>
+              <p>아래 버튼을 누르면 작성한 내용이 담긴 의견 게시판(깃허브 이슈)이 열려요. 깃허브 계정으로 로그인한 뒤 [Submit]을 누르면 등록됩니다. 공개 게시판이니 이름·연락처 같은 개인정보는 적지 마세요.</p>
               <div className="sent__actions">
-                <a className="btn" href={mailto}><Mail size={18} aria-hidden="true" /> 메일 앱으로 보내기</a>
+                <a className="btn" href={issueUrl} target="_blank" rel="noopener noreferrer"><MessageSquare size={18} aria-hidden="true" /> 의견 게시판에 올리기</a>
                 <button type="button" className="btn btn--sub" onClick={() => setDone(false)}>내용 고치기</button>
               </div>
             </div>
           ) : (
             <>
-              <div className="form__row">
-                <label htmlFor="c-name">이름 <span className="opt">선택</span></label>
-                <input id="c-name" type="text" autoComplete="name" value={f.name} onChange={set("name")} />
-              </div>
-              <div className="form__row">
-                <label htmlFor="c-email">답변 받을 이메일 <span className="req">필수</span></label>
-                <input id="c-email" type="email" autoComplete="email" inputMode="email" value={f.email} onChange={set("email")}
-                  aria-invalid={!!err.email} aria-describedby={err.email ? "e-email" : undefined} />
-                {err.email && <p className="form__err" id="e-email"><CircleAlert size={16} aria-hidden="true" />{err.email}</p>}
-              </div>
               <div className="form__row">
                 <label htmlFor="c-kind">문의 종류</label>
                 <select id="c-kind" value={f.kind} onChange={set("kind")}>{KINDS.map((k) => <option key={k}>{k}</option>)}</select>
@@ -73,9 +64,9 @@ export default function Contact() {
         </form>
 
         <aside className="contact__side" aria-label="문의 안내">
-          <div className="side-item"><Mail size={20} aria-hidden="true" /><div><strong>이메일</strong><p>{EMAIL}</p></div></div>
-          <div className="side-item"><Clock3 size={20} aria-hidden="true" /><div><strong>답변 방법</strong><p>적어 주신 이메일로 답변을 보내 드려요.</p></div></div>
-          <p className="side-note">강좌 신청·환불은 각 센터에서 처리해요. 추천 결과의 '강좌 페이지로 이동'에서 센터로 연결됩니다. 먼저 <Link className="text-link" to="/">자주 묻는 질문</Link>도 확인해 보세요.</p>
+          <div className="side-item"><MessageSquare size={20} aria-hidden="true" /><div><strong>그룹핏 의견</strong><p><a className="text-link" href={ISSUES} target="_blank" rel="noopener noreferrer">의견 게시판(깃허브 이슈)</a>에 남겨 주세요.</p></div></div>
+          <div className="side-item"><Building2 size={20} aria-hidden="true" /><div><strong>센터·강좌 문의</strong><p>강좌 신청·환불·시설 문의는 한국체육산업개발 <a className="text-link" href={VOC} target="_blank" rel="noopener noreferrer">고객의 소리</a>로 해 주세요.</p></div></div>
+          <p className="side-note">강좌 신청은 추천 결과의 [신청] 버튼에서 한국체육산업개발 온라인 수강신청으로 연결됩니다.</p>
         </aside>
       </div>
     </div>
