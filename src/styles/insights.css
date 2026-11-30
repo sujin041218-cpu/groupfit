@@ -1,0 +1,21 @@
+/* ===== 센터 운영 분석 · 데이터 출처 — 공통 표·버튼은 service.css ===== */
+.tabs { display: flex; flex-wrap: wrap; border-bottom: 2px solid var(--navy); }
+.tabs button { min-width: 160px; height: 44px; padding: 0 18px; border: 1px solid var(--b1); border-bottom: 0; margin-right: -1px; background: #f5f5f5; font-size: 15px; color: var(--t2); }
+.tabs button.is-on { background: var(--navy); border-color: var(--navy); color: #fff; font-weight: 700; }
+.ltbl--grid { min-width: 560px; }
+.ltbl--grid td, .ltbl--grid th { border-left: 1px solid var(--b2); }
+.ltbl--grid tr > :first-child { border-left: 0; }
+.ltbl--grid tbody th { background: #fafafa; }
+.ltbl td.is-zero { background: #f2f2f2; color: var(--t3); }
+.txt-red { color: var(--red); }
+.btns { display: inline-flex; gap: 4px; margin-bottom: 10px; }
+.tag-demo { display: inline-block; margin-left: 6px; padding: 0 4px; border: 1px solid var(--warn-b); background: var(--warn-bg); font-size: 11.5px; color: var(--warn-t); vertical-align: 1px; }
+.dat .ftbl th { width: 200px; }
+.dat code { font-size: 12.5px; word-break: break-all; }
+.dat .find { display: flex; gap: 6px; margin-bottom: 10px; }
+.dat .find .inp { width: 220px; }
+@media (max-width: 700px) {
+  .tabs button { flex: 1; min-width: 0; padding: 0 6px; font-size: 14px; }
+  .dat .ftbl th { width: 110px; }
+}
+.lead-s { margin: -4px 0 12px; color: var(--t2); font-size: 15px; }
